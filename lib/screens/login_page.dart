@@ -4,6 +4,7 @@ import '../services/auth_service.dart';
 import '../theme.dart';
 import 'home_page.dart';
 import 'register_page.dart';
+import 'forgot_password_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -69,9 +70,21 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  void _goRegister() {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const RegisterPage()));
+  Future<void> _goRegister() async {
+    final created = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => const RegisterPage()));
+    if (created == true && mounted) {
+      _snack('Akun berhasil dibuat. Silakan masuk.');
+    }
+  }
+
+  Future<void> _goForgot() async {
+    final done = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => const ForgotPasswordPage()));
+    if (done == true && mounted) {
+      _snack('Tautan pemulihan telah dikirim ke email kamu.');
+    }
   }
 
   void _snack(String msg) {
@@ -171,7 +184,7 @@ class _LoginPageState extends State<LoginPage> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed: () => _snack('Fitur lupa kata sandi menyusul'),
+                      onPressed: _goForgot,
                       child: const Text(
                         'Lupa kata sandi?',
                         style: TextStyle(
@@ -206,16 +219,7 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                   ),
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8, bottom: 16),
-                    child: Text(
-                      'Demo menggunakan data contoh yang sudah diisi.',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ),
+                  const Padding(padding: EdgeInsets.only(top: 8, bottom: 16)),
                   _RegisterCard(onTap: _goRegister),
                 ],
               ),
@@ -331,19 +335,11 @@ class _WelcomeCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          // Ganti Icon ini dengan Image.asset(...) bila ilustrasi sudah ada
-          Container(
-            width: 56,
-            height: 56,
-            decoration: const BoxDecoration(
-              color: AppColors.accent,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.cleaning_services_rounded,
-              color: AppColors.green,
-              size: 28,
-            ),
+          Image.asset(
+            'assets/images/ilustrasi.png',
+            width: 84,
+            height: 84,
+            fit: BoxFit.contain,
           ),
         ],
       ),
