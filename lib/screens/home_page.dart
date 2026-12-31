@@ -6,6 +6,8 @@ import '../services/package_service.dart';
 import '../theme.dart';
 import '../widgets/schedule_calender.dart';
 import 'login_page.dart';
+import '../widgets/pertugas_day_panel.dart';
+import 'chat_page.dart';
 
 class HomePage extends StatefulWidget {
   final AppUser user;
@@ -19,7 +21,33 @@ class _HomePageState extends State<HomePage> {
   final _packagesKey = GlobalKey();
   late Future<List<CleaningPackage>> _packagesFuture;
 
-  static const _petugas = ['Andi Saputra', 'Siti Rahma', 'Budi Santoso'];
+  static const _namaPetugas = ['Andi Pratama', 'Siti Rahma', 'Dimas Fadli'];
+
+  DateTime? _detailDate;
+  int _detailFree = 0;
+
+  void _openDetail(DateTime date, int free) {
+    setState(() {
+      _detailDate = date;
+      _detailFree = free;
+    });
+  }
+
+  void _closeDetail() => setState(() => _detailDate = null);
+
+  // Urutan petugas tetap, yang berstatus "Tersedia" bergilir tiap hari.
+  List<PetugasSlot> _petugasPada(DateTime date, int free) {
+    final n = _namaPetugas.length;
+    return List.generate(
+      n,
+      (i) => PetugasSlot(_namaPetugas[i], (i + date.day) % n < free),
+    );
+  }
+
+  void _openChat(PetugasSlot p) {
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => ChatPage(petugasName: p.name)));
+  }
 
   // Jumlah petugas tersedia per tanggal. Nanti diisi dari jadwal yang diatur admin.
   // Contoh aturan: hari Minggu penuh, tanggal kelipatan 5 ada 2 petugas,
@@ -47,22 +75,79 @@ class _HomePageState extends State<HomePage> {
       ..showSnackBar(SnackBar(content: Text(msg)));
   }
 
-  void _scrollToPackages() {
-    final ctx = _packagesKey.currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(
-        ctx,
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeOut,
-      );
-    }
+  void _showChatList() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Chat petugas',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.green,
+                ),
+              ),
+              const SizedBox(height: 2),
+              const Text(
+                'Pilih petugas untuk mengirim pesan.',
+                style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 12),
+              for (final n in _namaPetugas)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _openChat(PetugasSlot(n, true));
+                  },
+                  leading: CircleAvatar(
+                    backgroundColor: AppColors.greenSoft,
+                    child: Text(
+                      n[0],
+                      style: const TextStyle(
+                        color: AppColors.green,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    n,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.green,
+                    ),
+                  ),
+                  subtitle: const Text(
+                    'Petugas Rapi.in',
+                    style: TextStyle(fontSize: 12.5),
+                  ),
+                  trailing: const Icon(
+                    Icons.chat_bubble_outline,
+                    color: AppColors.green,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _showPetugas(DateTime date, int free) {
-    final count = free < _petugas.length ? free : _petugas.length;
+    final count = free < _namaPetugas.length ? free : _namaPetugas.length;
     final names = List.generate(
       count,
-      (i) => _petugas[(date.day + i) % _petugas.length],
+      (i) => _namaPetugas[(date.day + i) % _namaPetugas.length],
     );
 
     showModalBottomSheet(
@@ -242,19 +327,30 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       body: Column(
         children: [
-          _Header(onPesan: _scrollToPackages),
+          _Header(onChat: _showChatList),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ScheduleCalendar(
-                    year: 2027,
-                    initialMonth: 1,
-                    freeFor: _petugasTersedia,
-                    onSelect: _showPetugas,
+                  Visibility(
+                    visible: _detailDate == null,
+                    maintainState: true,
+                    child: ScheduleCalendar(
+                      year: 2027,
+                      initialMonth: 1,
+                      freeFor: _petugasTersedia,
+                      onSelect: _openDetail,
+                    ),
                   ),
+                  if (_detailDate != null)
+                    PetugasDayPanel(
+                      date: _detailDate!,
+                      petugas: _petugasPada(_detailDate!, _detailFree),
+                      onClose: _closeDetail,
+                      onChat: _openChat,
+                    ),
                   const SizedBox(height: 14),
                   _AddressCard(onChange: () => _snack('Ubah alamat menyusul')),
                   const SizedBox(height: 22),
@@ -291,8 +387,8 @@ class _HomePageState extends State<HomePage> {
 }
 
 class _Header extends StatelessWidget {
-  final VoidCallback onPesan;
-  const _Header({required this.onPesan});
+  final VoidCallback onChat;
+  const _Header({required this.onChat});
 
   @override
   Widget build(BuildContext context) {
@@ -326,22 +422,23 @@ class _Header extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                FilledButton(
-                  onPressed: onPesan,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.greenSoft,
-                    foregroundColor: AppColors.green,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 22,
-                      vertical: 12,
+                Tooltip(
+                  message: 'Chat petugas',
+                  child: GestureDetector(
+                    onTap: onChat,
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: AppColors.greenSoft,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Icon(
+                        Icons.chat_bubble_rounded,
+                        color: AppColors.green,
+                        size: 22,
+                      ),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: const Text(
-                    'Pesan',
-                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
