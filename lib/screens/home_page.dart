@@ -10,6 +10,8 @@ import '../widgets/pertugas_day_panel.dart';
 import 'chat_page.dart';
 import '../models/kos_address.dart';
 import 'address_page.dart';
+import 'order_page.dart';
+import '../services/jadwal_service.dart';
 
 class HomePage extends StatefulWidget {
   final AppUser user;
@@ -73,12 +75,18 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  // Jumlah petugas tersedia per tanggal. Nanti diisi dari jadwal yang diatur admin.
-  // Contoh aturan: hari Minggu penuh, tanggal kelipatan 5 ada 2 petugas,
-  // selain itu 1 petugas. Nanti diganti data jadwal dari admin.
-  int _petugasTersedia(DateTime d) {
-    if (d.weekday == DateTime.sunday) return 0;
-    return d.day % 5 == 0 ? 2 : 1;
+  void _pesan(CleaningPackage pkg) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => OrderPage(
+          pkg: pkg,
+          user: widget.user,
+          address: _address,
+          onAddressChanged: (a) => setState(() => _address = a),
+          onChat: _showChatList,
+        ),
+      ),
+    );
   }
 
   @override
@@ -336,8 +344,7 @@ class _HomePageState extends State<HomePage> {
                 child: _PackageCard(
                   pkg: items[i],
                   yellow: i.isOdd,
-                  onTap: () =>
-                      _snack('Form pemesanan ${items[i].name} menyusul'),
+                  onTap: () => _pesan(items[i]),
                 ),
               ),
           ],
@@ -364,7 +371,7 @@ class _HomePageState extends State<HomePage> {
                     child: ScheduleCalendar(
                       year: 2027,
                       initialMonth: 1,
-                      freeFor: _petugasTersedia,
+                      freeFor: petugasTersedia,
                       onSelect: _openDetail,
                     ),
                   ),

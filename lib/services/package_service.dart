@@ -16,7 +16,7 @@ class PackageException implements Exception {
 class PackageService {
   // Isi dengan URL endpoint GET dari dummyjson.com/custom-response.
   // Kosongkan ('') untuk memakai data bawaan di bawah.
-  static const apiUrl = 'https://dummyjson.com/c/6f12-e7d0-4cd6-896a';
+  static const apiUrl = 'https://dummyjson.com/c/cc92-1289-465b-bf0b';
 
   static const _bawaan = [
     CleaningPackage(
@@ -25,6 +25,16 @@ class PackageService {
       description: 'Sapu, pel & rapikan kamar',
       price: 45000,
       icon: 'sparkle',
+      tagline: 'Kamar rapi tanpa repot',
+      summary: 'Untuk perawatan harian kamar kosmu.',
+      includes: [
+        'Menyapu & mengepel lantai',
+        'Membersihkan debu meja dan rak',
+        'Merapikan tempat tidur',
+        'Membuang sampah kamar',
+      ],
+      minutes: 60,
+      note: 'Tidak termasuk cuci pakaian dan barang pribadi. Alat kebersihan dibawa petugas.',
     ),
     CleaningPackage(
       id: 2,
@@ -32,6 +42,16 @@ class PackageService {
       description: 'Kamar + kamar mandi lebih detail',
       price: 85000,
       icon: 'deep',
+      tagline: 'Bersih sampai ke sudut',
+      summary: 'Perawatan lebih detail untuk kamar dan kamar mandi.',
+      includes: [
+        'Semua layanan Bersih rutin',
+        'Menyikat lantai dan kamar mandi',
+        'Membersihkan jendela dan kaca',
+        'Merapikan lemari dan rak',
+      ],
+      minutes: 120,
+      note: 'Tidak termasuk cuci pakaian dan barang pribadi. Alat kebersihan dibawa petugas.',
     ),
   ];
 

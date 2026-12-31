@@ -5,12 +5,24 @@ class CleaningPackage {
   final int price;
   final String icon;
 
+  // Untuk halaman detail layanan
+  final String tagline;
+  final String summary;
+  final List<String> includes;
+  final int minutes;
+  final String note;
+
   const CleaningPackage({
     required this.id,
     required this.name,
     required this.description,
     required this.price,
     this.icon = '',
+    this.tagline = '',
+    this.summary = '',
+    this.includes = const [],
+    this.minutes = 60,
+    this.note = '',
   });
 
   factory CleaningPackage.fromJson(Map<String, dynamic> j) => CleaningPackage(
@@ -19,6 +31,13 @@ class CleaningPackage {
     description: (j['description'] ?? '').toString(),
     price: (j['price'] as num?)?.toInt() ?? 0,
     icon: (j['icon'] ?? '').toString(),
+    tagline: (j['tagline'] ?? '').toString(),
+    summary: (j['summary'] ?? '').toString(),
+    includes: j['includes'] is List
+        ? (j['includes'] as List).map((e) => e.toString()).toList()
+        : const [],
+    minutes: (j['minutes'] as num?)?.toInt() ?? 60,
+    note: (j['note'] ?? '').toString(),
   );
 }
 
