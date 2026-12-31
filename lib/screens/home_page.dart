@@ -8,6 +8,8 @@ import '../widgets/schedule_calender.dart';
 import 'login_page.dart';
 import '../widgets/pertugas_day_panel.dart';
 import 'chat_page.dart';
+import '../models/kos_address.dart';
+import 'address_page.dart';
 
 class HomePage extends StatefulWidget {
   final AppUser user;
@@ -47,6 +49,28 @@ class _HomePageState extends State<HomePage> {
   void _openChat(PetugasSlot p) {
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => ChatPage(petugasName: p.name)));
+  }
+
+  KosAddress _address = const KosAddress(
+    kos: 'Kos Melati · Kamar 12',
+    alamat: 'Jl. Melati No. 8, Bandung',
+  );
+
+  Future<void> _ubahAlamat() async {
+    final hasil = await Navigator.of(context).push<KosAddress>(
+      MaterialPageRoute(
+        builder: (_) => AddressPage(
+          initial: _address,
+          name: widget.user.name,
+          contact: widget.user.email,
+          onChat: _showChatList,
+        ),
+      ),
+    );
+    if (hasil != null && mounted) {
+      setState(() => _address = hasil);
+      _snack('Alamat berhasil diperbarui');
+    }
   }
 
   // Jumlah petugas tersedia per tanggal. Nanti diisi dari jadwal yang diatur admin.
@@ -352,7 +376,7 @@ class _HomePageState extends State<HomePage> {
                       onChat: _openChat,
                     ),
                   const SizedBox(height: 14),
-                  _AddressCard(onChange: () => _snack('Ubah alamat menyusul')),
+                  _AddressCard(address: _address, onChange: _ubahAlamat),
                   const SizedBox(height: 22),
                   Text(
                     'Mau bersihkan apa hari ini?',
@@ -451,8 +475,9 @@ class _Header extends StatelessWidget {
 }
 
 class _AddressCard extends StatelessWidget {
+  final KosAddress address;
   final VoidCallback onChange;
-  const _AddressCard({required this.onChange});
+  const _AddressCard({required this.address, required this.onChange});
 
   @override
   Widget build(BuildContext context) {
@@ -476,30 +501,34 @@ class _AddressCard extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: onChange,
-                child: const Text(
-                  'Ubah',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.green,
+                behavior: HitTestBehavior.opaque,
+                child: const Padding(
+                  padding: EdgeInsets.all(4),
+                  child: Text(
+                    'Ubah',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.green,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Kos Melati · Kamar 12',
-            style: TextStyle(
+          Text(
+            address.kos,
+            style: const TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w800,
               color: AppColors.green,
             ),
           ),
           const SizedBox(height: 2),
-          const Text(
-            'Jl. Melati No. 8, Bandung',
-            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+          Text(
+            address.alamat,
+            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
           ),
         ],
       ),
