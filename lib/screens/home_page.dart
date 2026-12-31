@@ -12,6 +12,7 @@ import '../models/kos_address.dart';
 import 'address_page.dart';
 import 'order_page.dart';
 import '../services/jadwal_service.dart';
+import '../models/cleaning_order.dart';
 
 class HomePage extends StatefulWidget {
   final AppUser user;
@@ -58,6 +59,8 @@ class _HomePageState extends State<HomePage> {
     alamat: 'Jl. Melati No. 8, Bandung',
   );
 
+  CleaningOrder? _activeOrder;
+
   Future<void> _ubahAlamat() async {
     final hasil = await Navigator.of(context).push<KosAddress>(
       MaterialPageRoute(
@@ -75,8 +78,8 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  void _pesan(CleaningPackage pkg) {
-    Navigator.of(context).push(
+  Future<void> _pesan(CleaningPackage pkg) async {
+    final hasil = await Navigator.of(context).push<CleaningOrder>(
       MaterialPageRoute(
         builder: (_) => OrderPage(
           pkg: pkg,
@@ -87,6 +90,10 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
+    if (hasil != null && mounted) {
+      setState(() => _activeOrder = hasil);
+      _snack('Pesanan berhasil dibuat');
+    }
   }
 
   @override
@@ -397,7 +404,9 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 12),
                   _buildPackages(),
                   const SizedBox(height: 2),
-                  const _EmptyOrderCard(),
+                  _activeOrder == null
+                      ? const _EmptyOrderCard()
+                      : _ActiveOrderCard(order: _activeOrder!),
                 ],
               ),
             ),
@@ -709,6 +718,87 @@ class _EmptyOrderCard extends StatelessWidget {
           Text(
             'Pilih layanan di atas untuk mulai memesan.',
             style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActiveOrderCard extends StatelessWidget {
+  final CleaningOrder order;
+  const _ActiveOrderCard({required this.order});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.greenSoft,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'PESANAN AKTIF',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                  color: AppColors.textMuted,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.yellowSoft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Text(
+                  'Menunggu konfirmasi',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF9A6B00),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${order.packageName} · ${order.size}',
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppColors.green,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${formatHariTanggal(order.date)} · ${order.jam}',
+            style: const TextStyle(fontSize: 13, color: AppColors.green),
+          ),
+          Text(
+            order.kos,
+            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'No. ${order.id}  ·  ${rupiah(order.total)}',
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textMuted,
+            ),
           ),
         ],
       ),

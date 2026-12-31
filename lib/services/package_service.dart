@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart';
 
 import '../models/cleaning_package.dart';
 
@@ -16,7 +17,7 @@ class PackageException implements Exception {
 class PackageService {
   // Isi dengan URL endpoint GET dari dummyjson.com/custom-response.
   // Kosongkan ('') untuk memakai data bawaan di bawah.
-  static const apiUrl = 'https://dummyjson.com/c/cc92-1289-465b-bf0b';
+  static const apiUrl = '';
 
   static const _bawaan = [
     CleaningPackage(
@@ -80,7 +81,8 @@ class PackageService {
       rethrow;
     } on TimeoutException {
       throw const PackageException('Server tidak merespons, coba lagi');
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('PackageService error: $e\n$st');
       throw const PackageException(
         'Gagal memuat paket. Periksa koneksi internet',
       );

@@ -9,6 +9,8 @@ import '../widgets/schedule_calender.dart';
 import 'address_page.dart';
 import '../models/room_size.dart';
 import 'detail_page.dart';
+import '../models/cleaning_order.dart';
+import 'summary_page.dart';
 
 class OrderPage extends StatefulWidget {
   final CleaningPackage pkg;
@@ -97,14 +99,28 @@ class _OrderPageState extends State<OrderPage> {
     }
   }
 
-  void _lanjut() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Langkah 2 (peninjauan & pembayaran) menyusul'),
-        ),
-      );
+  Future<void> _lanjut() async {
+    final draft = CleaningOrder(
+      packageName: widget.pkg.name,
+      size: _size.label,
+      date: _date,
+      jam: _jamAktif,
+      kos: _address.kos,
+      alamat: _address.alamat,
+      note: _note.text.trim(),
+      price: _harga,
+      fee: _biayaLayanan,
+    );
+
+    final hasil = await Navigator.of(context).push<CleaningOrder>(
+      MaterialPageRoute(
+        builder: (_) =>
+            SummaryPage(draft: draft, user: widget.user, onChat: widget.onChat),
+      ),
+    );
+
+    // Pesanan sudah dibuat: tutup halaman ini dan kirim hasilnya ke Beranda.
+    if (hasil != null && mounted) Navigator.of(context).pop(hasil);
   }
 
   Future<void> _showDetail() async {

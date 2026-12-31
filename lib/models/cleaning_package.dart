@@ -1,3 +1,9 @@
+int _asInt(dynamic v, [int fallback = 0]) {
+  if (v is num) return v.toInt();
+  if (v is String) return int.tryParse(v.trim()) ?? fallback;
+  return fallback;
+}
+
 class CleaningPackage {
   final int id;
   final String name;
@@ -26,17 +32,17 @@ class CleaningPackage {
   });
 
   factory CleaningPackage.fromJson(Map<String, dynamic> j) => CleaningPackage(
-    id: (j['id'] as num?)?.toInt() ?? 0,
+    id: _asInt(j['id']),
     name: (j['name'] ?? '').toString(),
     description: (j['description'] ?? '').toString(),
-    price: (j['price'] as num?)?.toInt() ?? 0,
+    price: _asInt(j['price']),
     icon: (j['icon'] ?? '').toString(),
     tagline: (j['tagline'] ?? '').toString(),
     summary: (j['summary'] ?? '').toString(),
     includes: j['includes'] is List
         ? (j['includes'] as List).map((e) => e.toString()).toList()
         : const [],
-    minutes: (j['minutes'] as num?)?.toInt() ?? 60,
+    minutes: _asInt(j['minutes'], 60),
     note: (j['note'] ?? '').toString(),
   );
 }
