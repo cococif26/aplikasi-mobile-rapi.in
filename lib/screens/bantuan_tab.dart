@@ -1,10 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../services/auth_service.dart';
+import '../state/app_state.dart';
 import '../theme.dart';
-import '../widgets/chat_sheet.dart';
+
+// GANTI dengan alamat email pusat bantuan Rapi.in yang sebenarnya.
+const kEmailBantuan = 'bantuan@rapiin.id';
 
 class BantuanTab extends StatelessWidget {
-  const BantuanTab({super.key});
+  final AppUser user;
+  final VoidCallback onOpenOrders;
+  final VoidCallback onOpenProfile;
+
+  const BantuanTab({
+    super.key,
+    required this.user,
+    required this.onOpenOrders,
+    required this.onOpenProfile,
+  });
 
   static const _faq = [
     (
@@ -21,11 +36,52 @@ class BantuanTab extends StatelessWidget {
     ),
   ];
 
+  Future<void> _kirimEmail(BuildContext context) async {
+    final order = AppState.instance.activeOrder;
+    final nama = AppState.instance.nameOr(user.name);
+
+    final subject = 'Bantuan Rapi.in - $nama';
+    final body =
+        'Halo admin Rapi.in,\n\n'
+        '(Tulis pertanyaan atau kendalamu di sini)\n\n'
+        '---\n'
+        'Nama: $nama\n'
+        'Email akun: ${user.email}\n'
+        '${order != null ? 'Pesanan aktif: ${order.id}\n' : ''}';
+
+    final uri = Uri.parse(
+      'mailto:$kEmailBantuan'
+      '?subject=${Uri.encodeComponent(subject)}'
+      '&body=${Uri.encodeComponent(body)}',
+    );
+
+    var ok = false;
+    try {
+      ok = await launchUrl(uri);
+    } catch (_) {}
+
+    if (!ok) {
+      await Clipboard.setData(const ClipboardData(text: kEmailBantuan));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                'Aplikasi email tidak ditemukan. Alamat $kEmailBantuan sudah disalin.',
+              ),
+            ),
+          );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Column(
         children: [
+          // Header
           Container(
             width: double.infinity,
             color: AppColors.green,
@@ -46,7 +102,7 @@ class BantuanTab extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Bantuan',
+                    'Pusat bantuan',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 28,
@@ -57,66 +113,124 @@ class BantuanTab extends StatelessWidget {
               ),
             ),
           ),
+
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
               children: [
-                const Text(
-                  'Pertanyaan yang sering diajukan',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                // Kartu sapaan
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
                     color: AppColors.green,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Ada yang bisa dibantu?',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Kelola pesanan dan akun dari satu tempat.',
+                        style: TextStyle(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                for (final f in _faq)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Theme(
-                      data: Theme.of(context)
-                          .copyWith(dividerColor: Colors.transparent),
-                      child: ExpansionTile(
-                        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-                        childrenPadding: const EdgeInsets.fromLTRB(
-                          16,
-                          0,
-                          16,
-                          16,
-                        ),
-                        expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                        title: Text(
-                          f.$1,
+                const SizedBox(height: 16),
+
+                // Pertanyaan
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var i = 0; i < _faq.length; i++) ...[
+                        if (i > 0) const SizedBox(height: 18),
+                        Text(
+                          _faq[i].$1,
                           style: const TextStyle(
-                            fontSize: 14.5,
+                            fontSize: 17,
                             fontWeight: FontWeight.w800,
                             color: AppColors.green,
                           ),
                         ),
-                        children: [
-                          Text(
-                            f.$2,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              height: 1.4,
-                              color: AppColors.textMuted,
-                            ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _faq[i].$2,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            height: 1.45,
+                            color: AppColors.green,
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      ],
+                    ],
                   ),
-                const SizedBox(height: 10),
+                ),
+                const SizedBox(height: 16),
+
+                // Email pusat bantuan
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AppColors.greenSoft,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Belum terjawab?',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.green,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        'Kirim email ke pusat bantuan Rapi.in. Pesanmu akan dibaca oleh admin.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        kEmailBantuan,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.green,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
                 FilledButton.icon(
-                  onPressed: () => showChatSheet(context),
-                  icon: const Icon(Icons.chat_bubble_rounded, size: 18),
+                  onPressed: () => _kirimEmail(context),
+                  icon: const Icon(Icons.mail_outline, size: 20),
                   label: const Text(
-                    'Chat petugas',
+                    'Kirim email ke pusat bantuan',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   style: FilledButton.styleFrom(
@@ -124,6 +238,36 @@ class BantuanTab extends StatelessWidget {
                     foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(54),
                     shape: const StadiumBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: onOpenOrders,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.green,
+                    backgroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(54),
+                    shape: const StadiumBorder(),
+                    side: const BorderSide(color: AppColors.border),
+                  ),
+                  child: const Text(
+                    'Buka pesanan saya',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: onOpenProfile,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.green,
+                    backgroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(54),
+                    shape: const StadiumBorder(),
+                    side: const BorderSide(color: AppColors.border),
+                  ),
+                  child: const Text(
+                    'Buka profil',
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
               ],

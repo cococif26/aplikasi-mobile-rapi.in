@@ -16,6 +16,14 @@ class AppState extends ChangeNotifier {
   KosAddress address = _alamatAwal;
   CleaningOrder? activeOrder;
 
+  // Profil yang diubah pengguna di dalam aplikasi
+  String? name;
+  String phone = '';
+
+  /// Nama yang dipakai di tampilan (nama hasil ubah profil, atau nama akun).
+  String nameOr(String fallback) =>
+      (name == null || name!.trim().isEmpty) ? fallback : name!;
+
   void setAddress(KosAddress a) {
     address = a;
     notifyListeners();
@@ -26,10 +34,18 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setProfile({required String name, required String phone}) {
+    this.name = name;
+    this.phone = phone;
+    notifyListeners();
+  }
+
   /// Dipanggil saat keluar dari akun.
   void reset() {
     address = _alamatAwal;
     activeOrder = null;
+    name = null;
+    phone = '';
     notifyListeners();
   }
 }

@@ -44,8 +44,15 @@ class _HomePageState extends State<HomePage> {
             showBack: false,
             onCreated: _onOrderCreated,
           ),
-          const BantuanTab(),
-          AkunTab(user: widget.user),
+          BantuanTab(
+            user: widget.user,
+            onOpenOrders: () => setState(() => _index = 1),
+            onOpenProfile: () => setState(() => _index = 3),
+          ),
+          AkunTab(
+            user: widget.user,
+            onOpenHelp: () => setState(() => _index = 2),
+          ),
         ],
       ),
       bottomNavigationBar: AppBottomNav(
