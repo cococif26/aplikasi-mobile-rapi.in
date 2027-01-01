@@ -41,24 +41,24 @@ class PaymentPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
+    final rows = <Widget>[];
+    for (var i = 0; i < kPaymentMethods.length; i += 2) {
+      final second = i + 1 < kPaymentMethods.length
+          ? kPaymentMethods[i + 1]
+          : null;
+      if (i > 0) rows.add(const SizedBox(height: 10));
+      rows.add(
         Row(
           children: [
-            Expanded(child: _tile(kPaymentMethods[0])),
+            Expanded(child: _tile(kPaymentMethods[i])),
             const SizedBox(width: 10),
-            Expanded(child: _tile(kPaymentMethods[1])),
+            Expanded(
+              child: second == null ? const SizedBox.shrink() : _tile(second),
+            ),
           ],
         ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(child: _tile(kPaymentMethods[2])),
-            const SizedBox(width: 10),
-            Expanded(child: _tile(kPaymentMethods[3])),
-          ],
-        ),
-      ],
-    );
+      );
+    }
+    return Column(children: rows);
   }
 }

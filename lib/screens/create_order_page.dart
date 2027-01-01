@@ -12,19 +12,21 @@ import '../theme.dart';
 import '../widgets/payment_picker.dart';
 import '../widgets/schedule_calender.dart';
 import 'address_page.dart';
+import '../state/app_state.dart';
+import '../widgets/active_order_card.dart';
 
 class CreateOrderPage extends StatefulWidget {
   final AppUser user;
-  final KosAddress address;
-  final ValueChanged<KosAddress> onAddressChanged;
   final VoidCallback onChat;
+  final bool showBack;
+  final ValueChanged<CleaningOrder>? onCreated;
 
   const CreateOrderPage({
     super.key,
     required this.user,
-    required this.address,
-    required this.onAddressChanged,
     required this.onChat,
+    this.showBack = true,
+    this.onCreated,
   });
 
   @override
@@ -38,7 +40,23 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   late Future<List<CleaningPackage>> _future = PackageService.fetch();
   late final List<DateTime> _days = _buildDays();
   late DateTime _date = _days.first;
-  late KosAddress _address = widget.address;
+  KosAddress get _address => AppState.instance.address;
+
+  @override
+  void initState() {
+    super.initState();
+    AppState.instance.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    AppState.instance.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
 
   CleaningPackage? _pkg;
   int _sizeIndex = 0;
@@ -89,10 +107,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
         ),
       ),
     );
-    if (hasil != null && mounted) {
-      setState(() => _address = hasil);
-      widget.onAddressChanged(hasil);
-    }
+    if (hasil != null) AppState.instance.setAddress(hasil);
   }
 
   Future<void> _konfirmasi() async {
@@ -116,7 +131,17 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     try {
       final order = await OrderService.create(draft, widget.user.token);
       if (!mounted) return;
-      Navigator.of(context).pop(order);
+      if (widget.onCreated != null) {
+        setState(() {
+          _loading = false;
+          _pkg = null;
+          _payment = null;
+          _sizeIndex = 0;
+        });
+        widget.onCreated!(order);
+      } else {
+        Navigator.of(context).pop(order);
+      }
     } on OrderException catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
@@ -490,34 +515,39 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 10),
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0x26FFFFFF),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.arrow_back, size: 16, color: Colors.white),
-                          SizedBox(width: 6),
-                          Text(
-                            'Kembali',
-                            style: TextStyle(
+                  if (widget.showBack)
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0x26FFFFFF),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.arrow_back,
+                              size: 16,
                               color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 6),
+                            Text(
+                              'Kembali',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                   const SizedBox(height: 14),
                   const Text(
                     'Buat pesanan',
@@ -546,6 +576,16 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                       color: AppColors.textMuted,
                     ),
                   ),
+                  if (AppState.instance.activeOrder != null) ...[
+                    ActiveOrderCard(
+                      order: AppState.instance.activeOrder!,
+                      onTap: () => openOrderDetail(
+                        context,
+                        AppState.instance.activeOrder!,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                   const SizedBox(height: 14),
 
                   // 01 Layanan

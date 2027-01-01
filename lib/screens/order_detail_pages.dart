@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import '../models/cleaning_order.dart';
 import '../models/cleaning_package.dart';
 import '../theme.dart';
+import '../widgets/payment_instruction.dart';
 
 class OrderDetailPage extends StatefulWidget {
   final CleaningOrder order;
@@ -464,14 +465,6 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                         ),
                         if (o.payment.isNotEmpty) ...[
                           const SizedBox(height: 8),
-                          Text(
-                            'Pembayaran: ${o.payment}',
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.green,
-                            ),
-                          ),
                         ],
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
@@ -501,6 +494,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     ),
                   ),
                   const SizedBox(height: 14),
+                  PaymentInstructions(order: o),
 
                   OutlinedButton(
                     onPressed: _batalkan,
