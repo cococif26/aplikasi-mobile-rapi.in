@@ -11,6 +11,8 @@ import '../models/room_size.dart';
 import 'detail_page.dart';
 import '../models/cleaning_order.dart';
 import 'summary_page.dart';
+import '../models/paymen_method.dart';
+import '../widgets/payment_picker.dart';
 
 class OrderPage extends StatefulWidget {
   final CleaningPackage pkg;
@@ -50,6 +52,7 @@ class _OrderPageState extends State<OrderPage> {
   late DateTime _date = _days.first;
   String? _jamDipilih; // null = belum memilih, pakai jam awal
   int _sizeIndex = 0;
+  String? _payment;
   late KosAddress _address = widget.address;
   final _note = TextEditingController();
 
@@ -108,9 +111,18 @@ class _OrderPageState extends State<OrderPage> {
       kos: _address.kos,
       alamat: _address.alamat,
       note: _note.text.trim(),
+      payment: _payment!,
       price: _harga,
       fee: _biayaLayanan,
     );
+    if (_payment == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Pilih metode pembayaran dulu')),
+        );
+      return;
+    }
 
     final hasil = await Navigator.of(context).push<CleaningOrder>(
       MaterialPageRoute(
@@ -518,6 +530,20 @@ class _OrderPageState extends State<OrderPage> {
                       fontSize: 12.5,
                       color: AppColors.textMuted,
                     ),
+                  ),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'Metode pembayaran',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.green,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  PaymentPicker(
+                    selected: _payment,
+                    onChanged: (m) => setState(() => _payment = m),
                   ),
                   const SizedBox(height: 18),
 

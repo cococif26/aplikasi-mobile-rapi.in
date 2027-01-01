@@ -229,6 +229,7 @@ class _SummaryPageState extends State<SummaryPage> {
                           'Catatan',
                           o.note.isEmpty ? 'Tidak ada catatan' : o.note,
                         ),
+                        _row('Metode pembayaran', o.payment),
                       ],
                     ),
                   ),

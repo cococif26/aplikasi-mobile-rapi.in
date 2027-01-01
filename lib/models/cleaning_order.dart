@@ -1,3 +1,5 @@
+const kBiayaLayanan = 5000;
+
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const _bulan = [
   'Januari',
@@ -27,6 +29,7 @@ class CleaningOrder {
   final String kos;
   final String alamat;
   final String note;
+  final String payment;
   final int price;
   final int fee;
 
@@ -39,6 +42,7 @@ class CleaningOrder {
     required this.kos,
     required this.alamat,
     this.note = '',
+    this.payment = '',
     required this.price,
     required this.fee,
   });
@@ -54,6 +58,7 @@ class CleaningOrder {
     kos: kos,
     alamat: alamat,
     note: note,
+    payment: payment,
     price: price,
     fee: fee,
   );
@@ -66,6 +71,7 @@ class CleaningOrder {
     'kos': kos,
     'address': alamat,
     'note': note,
+    'payment': payment,
     'price': price,
     'fee': fee,
     'total': total,

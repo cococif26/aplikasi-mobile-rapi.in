@@ -13,6 +13,8 @@ import 'address_page.dart';
 import 'order_page.dart';
 import '../services/jadwal_service.dart';
 import '../models/cleaning_order.dart';
+import '../screens/order_detail_pages.dart';
+import 'create_order_page.dart';
 
 class HomePage extends StatefulWidget {
   final AppUser user;
@@ -83,6 +85,39 @@ class _HomePageState extends State<HomePage> {
       MaterialPageRoute(
         builder: (_) => OrderPage(
           pkg: pkg,
+          user: widget.user,
+          address: _address,
+          onAddressChanged: (a) => setState(() => _address = a),
+          onChat: _showChatList,
+        ),
+      ),
+    );
+    if (hasil != null && mounted) {
+      setState(() => _activeOrder = hasil);
+      _snack('Pesanan berhasil dibuat');
+    }
+  }
+
+  Future<void> _bukaPesanan() async {
+    final order = _activeOrder;
+    if (order == null) return;
+
+    final dibatalkan = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => OrderDetailPage(order: order, onChat: _showChatList),
+      ),
+    );
+
+    if (dibatalkan == true && mounted) {
+      setState(() => _activeOrder = null);
+      _snack('Pesanan dibatalkan');
+    }
+  }
+
+  Future<void> _bukaFormPesanan() async {
+    final hasil = await Navigator.of(context).push<CleaningOrder>(
+      MaterialPageRoute(
+        builder: (_) => CreateOrderPage(
           user: widget.user,
           address: _address,
           onAddressChanged: (a) => setState(() => _address = a),
@@ -406,14 +441,19 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 2),
                   _activeOrder == null
                       ? const _EmptyOrderCard()
-                      : _ActiveOrderCard(order: _activeOrder!),
+                      : _ActiveOrderCard(
+                          order: _activeOrder!,
+                          onTap: _bukaPesanan,
+                        ),
                 ],
               ),
             ),
           ),
           _BottomNav(
             onTap: (i, label) {
-              if (i == 3) {
+              if (i == 1) {
+                _bukaFormPesanan();
+              } else if (i == 3) {
                 _showAccount();
               } else if (i != 0) {
                 _snack('Halaman $label akan segera hadir');
@@ -727,80 +767,97 @@ class _EmptyOrderCard extends StatelessWidget {
 
 class _ActiveOrderCard extends StatelessWidget {
   final CleaningOrder order;
-  const _ActiveOrderCard({required this.order});
+  final VoidCallback onTap;
+  const _ActiveOrderCard({required this.order, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.greenSoft,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'PESANAN AKTIF',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
-                  color: AppColors.textMuted,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.yellowSoft,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Text(
-                  'Menunggu konfirmasi',
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: AppColors.greenSoft,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'PESANAN AKTIF',
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF9A6B00),
+                    letterSpacing: 0.6,
+                    color: AppColors.textMuted,
                   ),
                 ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.yellowSoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Text(
+                    'Terjadwal',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF9A6B00),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${order.packageName} · ${order.size}',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: AppColors.green,
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${order.packageName} · ${order.size}',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: AppColors.green,
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${formatHariTanggal(order.date)} · ${order.jam}',
-            style: const TextStyle(fontSize: 13, color: AppColors.green),
-          ),
-          Text(
-            order.kos,
-            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'No. ${order.id}  ·  ${rupiah(order.total)}',
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textMuted,
+            const SizedBox(height: 4),
+            Text(
+              '${formatHariTanggal(order.date)} · ${order.jam}',
+              style: const TextStyle(fontSize: 13, color: AppColors.green),
             ),
-          ),
-        ],
+            Text(
+              order.kos,
+              style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'No. ${order.id}  ·  ${rupiah(order.total)}',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                const Text(
+                  'Lihat detail →',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.green,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
