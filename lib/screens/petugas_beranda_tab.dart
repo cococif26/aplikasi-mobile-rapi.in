@@ -6,6 +6,7 @@ import '../state/petugas_state.dart';
 import '../theme.dart';
 import '../widgets/schedule_calender.dart' show kBulan;
 import '../widgets/work_calendar.dart';
+import 'petugas_order_detail_page.dart';
 
 class PetugasBerandaTab extends StatefulWidget {
   final AppUser user;
@@ -58,20 +59,27 @@ class _PetugasBerandaTabState extends State<PetugasBerandaTab> {
   // ---------- Panel-panel ----------
   void _sheetLibur(DateTime d) {
     final status = _st.libur[d];
-    late final String info;
+
+    late final String judul;
+    late final String subjudul;
+    late final String catatan;
     String? aksi;
     VoidCallback? onAksi;
     var bahaya = false;
 
     if (status == null) {
-      info = 'Ajukan libur pada tanggal ini. Admin akan meninjau pengajuanmu.';
-      aksi = 'Ajukan libur';
+      judul = 'Ajukan libur';
+      subjudul = 'Kirim permintaan libur satu hari ke admin.';
+      catatan = 'Jadwal baru ditandai sebagai libur setelah admin menyetujui pengajuan.';
+      aksi = 'Kirim pengajuan';
       onAksi = () {
         _st.ajukanLibur(d);
         _snack('Pengajuan libur dikirim ke admin');
       };
     } else if (status == LiburStatus.menunggu) {
-      info = 'Pengajuan libur menunggu persetujuan admin.';
+      judul = 'Menunggu persetujuan';
+      subjudul = 'Pengajuan libur sudah terkirim ke admin.';
+      catatan = 'Kamu bisa membatalkan pengajuan selama belum disetujui.';
       aksi = 'Batalkan pengajuan';
       bahaya = true;
       onAksi = () {
@@ -79,87 +87,187 @@ class _PetugasBerandaTabState extends State<PetugasBerandaTab> {
         _snack('Pengajuan libur dibatalkan');
       };
     } else {
-      info = 'Libur pada tanggal ini sudah disetujui admin.';
+      judul = 'Libur disetujui';
+      subjudul = 'Admin sudah menyetujui libur pada tanggal ini.';
+      catatan = 'Hubungi admin kalau ingin mengubah jadwal libur.';
     }
 
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Atur libur',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.green,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                formatHariTanggal(d),
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textMuted,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                info,
-                style: const TextStyle(
-                  fontSize: 14,
-                  height: 1.4,
-                  color: AppColors.green,
-                ),
-              ),
-              const SizedBox(height: 18),
-              if (aksi != null)
-                FilledButton(
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    onAksi!();
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: bahaya
-                        ? const Color(0xFFFFF0EC)
-                        : AppColors.green,
-                    foregroundColor: bahaya
-                        ? const Color(0xFFB3361C)
-                        : Colors.white,
-                    minimumSize: const Size.fromHeight(52),
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Text(
-                    aksi,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: () => Navigator.of(sheetContext).pop(),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.green,
-                  minimumSize: const Size.fromHeight(52),
-                  shape: const StadiumBorder(),
-                  side: const BorderSide(color: AppColors.border),
-                ),
-                child: const Text(
-                  'Tutup',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
+      builder: (dialogContext) {
+        void tutup() => Navigator.of(dialogContext).pop();
+
+        return Dialog(
+          backgroundColor: Colors.white,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
           ),
-        ),
-      ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Ikon + tombol tutup
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: AppColors.greenSoft,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.calendar_month_outlined,
+                          color: AppColors.green,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: tutup,
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: const BoxDecoration(
+                            color: AppColors.greenSoft,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.close,
+                            color: AppColors.green,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    judul,
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.green,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    subjudul,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Kotak tanggal libur
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF7FAF8),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Tanggal libur',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          formatHariTanggal(d),
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.green,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    catatan,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.4,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Tombol utama
+                  if (aksi != null) ...[
+                    FilledButton(
+                      onPressed: () {
+                        tutup();
+                        onAksi!();
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: bahaya
+                            ? const Color(0xFFFFF0EC)
+                            : AppColors.green,
+                        foregroundColor: bahaya
+                            ? const Color(0xFFB3361C)
+                            : Colors.white,
+                        minimumSize: const Size.fromHeight(54),
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            aksi!,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (!bahaya) ...[
+                            const SizedBox(width: 8),
+                            const Icon(Icons.arrow_forward, size: 18),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+
+                  // Tombol kedua
+                  FilledButton(
+                    onPressed: tutup,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.greenSoft,
+                      foregroundColor: AppColors.green,
+                      minimumSize: const Size.fromHeight(54),
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Text(
+                      status == null ? 'Batal' : 'Tutup',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -220,106 +328,8 @@ class _PetugasBerandaTabState extends State<PetugasBerandaTab> {
   }
 
   void _sheetDetail(PetugasJob job) {
-    String? aksi;
-    JobStatus? next;
-    if (job.status == JobStatus.menunggu) {
-      aksi = 'Terima pesanan';
-      next = JobStatus.terjadwal;
-    } else if (job.status == JobStatus.terjadwal) {
-      aksi = 'Tandai selesai';
-      next = JobStatus.selesai;
-    }
-
-    Widget row(String l, String v) => Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 84,
-            child: Text(
-              l,
-              style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              v,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.green,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '#${job.id}',
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  color: AppColors.textMuted,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                job.kos,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.green,
-                ),
-              ),
-              const SizedBox(height: 16),
-              row('Tanggal', formatHariTanggal(job.date)),
-              row('Jam', job.jam),
-              row('Layanan', job.layanan),
-              row('Alamat', job.alamat),
-              row('Status', statusText(job.status)),
-              const SizedBox(height: 8),
-              if (aksi != null)
-                FilledButton(
-                  onPressed: () async {
-                    Navigator.of(sheetContext).pop();
-                    final err = await _st.setStatus(job.id, next!);
-                    if (!mounted) return;
-                    _snack(
-                      err ??
-                          (next == JobStatus.selesai
-                              ? 'Pesanan ditandai selesai'
-                              : 'Pesanan diterima'),
-                    );
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.green,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(52),
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Text(
-                    aksi,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => PetugasOrderDetailPage(jobId: job.id)),
     );
   }
 

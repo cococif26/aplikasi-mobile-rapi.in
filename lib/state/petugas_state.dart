@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
@@ -29,6 +30,9 @@ class PetugasJob {
   final String jam;
   final DateTime date;
   final JobStatus status;
+  final String pelanggan;
+  final String catatan;
+  final DateTime? dibuat;
 
   const PetugasJob({
     required this.id,
@@ -38,6 +42,9 @@ class PetugasJob {
     required this.jam,
     required this.date,
     required this.status,
+    this.pelanggan = '',
+    this.catatan = '',
+    this.dibuat,
   });
 }
 
@@ -71,6 +78,15 @@ class PetugasState extends ChangeNotifier {
     final t = DateTime.tryParse('${m['tanggal']}');
     if (t == null) return null;
     final st = '${m['status']}';
+
+    // Catatan pelanggan tersimpan di kolom "detail" (JSON).
+    var catatan = '';
+    try {
+      final raw = m['detail'];
+      final det = (raw is String && raw.isNotEmpty) ? jsonDecode(raw) : raw;
+      if (det is Map) catatan = '${det['catatan'] ?? ''}'.trim();
+    } catch (_) {}
+
     return PetugasJob(
       id: '${m['id']}',
       kos: '${m['kos']}',
@@ -83,6 +99,9 @@ class PetugasState extends ChangeNotifier {
         'selesai' => JobStatus.selesai,
         _ => JobStatus.menunggu,
       },
+      pelanggan: '${m['customer_name'] ?? ''}'.trim(),
+      catatan: catatan,
+      dibuat: DateTime.tryParse('${m['dibuat']}'.replaceFirst(' ', 'T')),
     );
   }
 

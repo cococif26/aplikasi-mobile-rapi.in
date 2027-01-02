@@ -80,7 +80,7 @@ class OrderRepository {
         'total': o.total,
         'customer_email': customerEmail,
         'customer_name': customerName,
-        'detail': o.toJson(),
+        'detail': {...o.toJson(), 'catatan': '${o.note ?? ''}'},
       }),
     );
     _decode(res);
