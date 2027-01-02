@@ -5,15 +5,21 @@ import '../theme.dart';
 class AppBottomNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onTap;
-  const AppBottomNav({super.key, required this.index, required this.onTap});
+  final List<IconData> icons;
+  final List<String> labels;
 
-  static const _icons = [
-    Icons.home_outlined,
-    Icons.receipt_long_outlined,
-    Icons.chat_bubble_outline,
-    Icons.person_outline,
-  ];
-  static const _labels = ['Beranda', 'Pesanan', 'Bantuan', 'Akun'];
+  const AppBottomNav({
+    super.key,
+    required this.index,
+    required this.onTap,
+    this.icons = const [
+      Icons.home_outlined,
+      Icons.receipt_long_outlined,
+      Icons.chat_bubble_outline,
+      Icons.person_outline,
+    ],
+    this.labels = const ['Beranda', 'Pesanan', 'Bantuan', 'Akun'],
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +36,7 @@ class AppBottomNav extends StatelessWidget {
           ),
           child: Row(
             children: [
-              for (var i = 0; i < _icons.length; i++)
+              for (var i = 0; i < icons.length; i++)
                 Expanded(
                   flex: i == index ? 5 : 3,
                   child: GestureDetector(
@@ -49,13 +55,13 @@ class AppBottomNav extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
-                                  _icons[i],
+                                  icons[i],
                                   size: 20,
                                   color: AppColors.green,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  _labels[i],
+                                  labels[i],
                                   style: const TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w800,
@@ -67,14 +73,10 @@ class AppBottomNav extends StatelessWidget {
                           : Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
-                                  _icons[i],
-                                  size: 20,
-                                  color: Colors.white70,
-                                ),
+                                Icon(icons[i], size: 20, color: Colors.white70),
                                 const SizedBox(height: 2),
                                 Text(
-                                  _labels[i],
+                                  labels[i],
                                   style: const TextStyle(
                                     fontSize: 10.5,
                                     color: Colors.white70,

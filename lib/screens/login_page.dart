@@ -372,6 +372,7 @@ class _RegisterCard extends StatelessWidget {
               color: AppColors.green,
             ),
           ),
+
           const SizedBox(height: 4),
           const Text(
             'Buat akun customer untuk mulai memesan.',

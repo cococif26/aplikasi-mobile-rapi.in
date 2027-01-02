@@ -10,6 +10,7 @@ import 'akun_tab.dart';
 import 'bantuan_tab.dart';
 import 'beranda_tab.dart';
 import 'create_order_page.dart';
+import '../services/order_repository.dart';
 
 /// Kerangka utama: menu bawah selalu tampil, isi tiap tab tetap terjaga.
 class HomePage extends StatefulWidget {
@@ -22,6 +23,13 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    OrderRepository.customerEmail = widget.user.email;
+    OrderRepository.customerName = widget.user.name;
+  }
 
   Future<void> _onOrderCreated(CleaningOrder order) async {
     AppState.instance.setActiveOrder(order);

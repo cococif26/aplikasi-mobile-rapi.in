@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/cleaning_order.dart';
+import 'order_repository.dart';
 
 class OrderException implements Exception {
   final String message;
@@ -25,7 +26,13 @@ class OrderService {
   static Future<CleaningOrder> create(CleaningOrder draft, String token) async {
     if (apiUrl.isEmpty) {
       await Future.delayed(const Duration(milliseconds: 800));
-      return draft.withId(_localId());
+      final order = draft.withId(_localId());
+      try {
+        await OrderRepository.save(order);
+      } on ApiException catch (e) {
+        throw OrderException(e.message);
+      }
+      return order;
     }
 
     try {

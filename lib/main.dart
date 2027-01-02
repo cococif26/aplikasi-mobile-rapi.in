@@ -6,7 +6,8 @@ import 'theme.dart';
 void main() => runApp(const RapiInApp());
 
 class RapiInApp extends StatelessWidget {
-  const RapiInApp({super.key});
+  final Widget home;
+  const RapiInApp({super.key, this.home = const LoginPage()});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +19,7 @@ class RapiInApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.green),
         scaffoldBackgroundColor: AppColors.background,
       ),
-      home: const LoginPage(),
+      home: home,
     );
   }
 }
